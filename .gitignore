@@ -47,3 +47,9 @@ config.rst
 package-lock.json
 geckodriver.log
 *.iml
+
+# Local credentials
+.env
+.env.*
+!.env.example
+service_key.json

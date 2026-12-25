@@ -3,4 +3,5 @@ pandas
 sqlalchemy
 opencv-python
 tqdm
-BeautifulSoup
+beautifulsoup4
+python-dotenv>=0.20

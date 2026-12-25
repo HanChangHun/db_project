@@ -1,10 +1,14 @@
 from pathlib import Path 
 from bs4 import BeautifulSoup
-from urllib.request import urlopen
 from datetime import datetime
 from tqdm.notebook import tqdm
 import pandas as pd
 import json
+
+if __package__:
+    from .haccp_api import fetch_page
+else:
+    from haccp_api import fetch_page
 
 
 veg_prd_sup = {'돼지고기': [1, 1, 1, 1, 1, 1],
@@ -29,9 +33,6 @@ veg_raw_sup = {'돼지': [1, 1, 1, 1, 1, 1],
 
 
 def main():
-    with open('service_key.json', 'r') as f:
-        service_key = json.load(f)
-        service_key = service_key['key']
     update_date = datetime.now().strftime("%y%m%d%H%M%S")
 
     datasets_dir = Path("../datasets/")
@@ -40,13 +41,7 @@ def main():
         Path.mkdir(datasets_dir)
     output_path = datasets_dir / output_file
 
-    url = "http://apis.data.go.kr/B553748/CertImgListService/getCertImgListService?\
-    ServiceKey={service_key}&\
-    returnType=xml&\
-    pageNo={page_no}&\
-    numOfRows={num_row}"
-
-    data = urlopen(url.format(service_key=service_key, page_no=1, num_row=1)).read()
+    data = fetch_page(1, 1)
     soup = BeautifulSoup(data, "html.parser")
     num_page = int(soup.find('totalcount').text) // 100 + 1
 
@@ -54,7 +49,7 @@ def main():
     tags_dict = {'{}'.format(tag): [] for tag in tags}
 
     for i in tqdm(range(1, num_page + 1)):
-        data = urlopen(url.format(service_key=service_key, page_no=i, num_row=100)).read()
+        data = fetch_page(i, 100)
         soup = BeautifulSoup(data, "html.parser")
         items = soup.find("items")
 

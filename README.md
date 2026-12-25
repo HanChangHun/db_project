@@ -16,6 +16,17 @@ Python 3.6, postgres
 pip3 install -r requirements.txt
 ```
 
+## Download the HACCP dataset (optional)
+
+To fetch new data, copy `.env.example` to `.env` in the repository root.
+Set `DATA_GO_KR_SERVICE_KEY` to a new [data.go.kr](https://www.data.go.kr/) API key.
+Both raw and URL-encoded keys work. A process environment variable takes precedence.
+Never commit the key or paste it into a notebook.
+
+Run `python make_dataset.py` from `src/`, or run the HACCP notebook from
+`src/notebooks/`. Both read the same configuration. Existing datasets and the
+GUI do not require an API key.
+
 ## Upload Datasets
 
 input command prompt like below 

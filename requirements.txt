@@ -7,3 +7,4 @@ beautifulsoup4
 PyQt5
 pyzbar
 psycopg2
+python-dotenv>=0.20

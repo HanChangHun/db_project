@@ -15,7 +15,7 @@ RUN pip3 install --upgrade pip
 RUN pip3 install numpy pandas tqdm opencv-python beautifulsoup4 sqlalchemy psycopg2 PyQt5 pyzbar
 
 
-RUN git clone https://github.com/HanChangHun/db_project
+RUN git clone https://github.com/HanChangHun/ajou-database.git db_project
 RUN cd db_project
 RUN su postgres "createdb projectDB"
 RUN python3 upload_data.py --user postgres --pwd 1234 --db projectDB --host localhost --port 5432

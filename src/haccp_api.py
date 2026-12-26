@@ -1,8 +1,9 @@
 """Load the public data API key locally and fetch a page over HTTPS."""
 import os
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import unquote, urlencode
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, build_opener
 
 from dotenv import dotenv_values
 
@@ -22,6 +23,13 @@ def get_service_key():
     return unquote(key.strip())
 
 
+class _NoKeyRedirect(HTTPRedirectHandler):
+    """Keep the query-string credential on the configured HTTPS endpoint."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def fetch_page(page_no, num_rows):
     query = urlencode({
         "ServiceKey": get_service_key(),
@@ -29,5 +37,11 @@ def fetch_page(page_no, num_rows):
         "pageNo": page_no,
         "numOfRows": num_rows,
     })
-    with urlopen(ENDPOINT + "?" + query, timeout=30) as response:
-        return response.read()
+    opener = build_opener(_NoKeyRedirect())
+    try:
+        with opener.open(ENDPOINT + "?" + query, timeout=30) as response:
+            return response.read()
+    except (OSError, HTTPException, ValueError):
+        # Transport errors may include the full URL, including the service key.
+        pass
+    raise RuntimeError("The public data request failed.")
